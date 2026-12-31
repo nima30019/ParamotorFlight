@@ -22,7 +22,7 @@ public class GameMusicController : MonoBehaviour
 
     private AudioSource homeSource;
     private AudioSource gameplaySource;
-    private bool unlockedByGesture;
+    private static bool unlockedByGesture;
 
     public void Configure(AudioClip homeClip, AudioClip gameplayClip)
     {

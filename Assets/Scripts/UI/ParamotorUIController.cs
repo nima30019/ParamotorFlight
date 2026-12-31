@@ -83,7 +83,12 @@ public class ParamotorUIController : MonoBehaviour
     [SerializeField] private GameAudioController audioController;
     [SerializeField] private ChunkManager chunkManager;
 
+    [Header("Auto-Restart Loop")]
+    [SerializeField] private float gameOverAutoRestartSeconds = 2.0f;
+    [SerializeField] private float victoryAutoRestartSeconds = 5.0f;
+
     private Coroutine warningCoroutine;
+    private Coroutine autoRestartCoroutine;
     private bool startTriggered;
 
     public void Configure(
@@ -259,6 +264,18 @@ public class ParamotorUIController : MonoBehaviour
             OnHealthChanged(100f, 100f);
         if (damageFlashImage != null)
             damageFlashImage.color = new Color(0.88f, 0.12f, 0.10f, 0f);
+
+        if (GameManager.ConsumeAutoStartFlag())
+        {
+            if (startPanel != null) startPanel.SetActive(false);
+            StartCoroutine(AutoStartNextFrame());
+        }
+    }
+
+    private IEnumerator AutoStartNextFrame()
+    {
+        yield return null;
+        OnStartClicked();
     }
 
     private void OnEnable()
@@ -360,7 +377,7 @@ public class ParamotorUIController : MonoBehaviour
             if (v != null && v.IsLocked)
                 SetLabel(cvStatusText, v.WingsOpen ? "فرمون وب‌کم: متصل" : "دستان خود را روی فرمون بگیرید");
             else
-                SetLabel(cvStatusText, "کنترل: WASD یا کلیدهای جهت (چپ/راست/بالا/پایین)");
+                SetLabel(cvStatusText, "کنترل: فرمون وب‌کم یا چپ و راست (A/D)");
         }
     }
 
@@ -401,8 +418,13 @@ public class ParamotorUIController : MonoBehaviour
 
     public void OnRestartClicked()
     {
+        if (autoRestartCoroutine != null)
+        {
+            StopCoroutine(autoRestartCoroutine);
+            autoRestartCoroutine = null;
+        }
         if (gameManager != null)
-            gameManager.RestartGame();
+            gameManager.RestartGame(autoStartImmediately: true);
     }
 
     public void OnPauseClicked()
@@ -602,6 +624,7 @@ public class ParamotorUIController : MonoBehaviour
             int elapsed = Mathf.RoundToInt(gameManager.ElapsedTimeSeconds);
             SetLabel(gameOverMetaText, $"درجه سختی: {diffLbl}  |  زمان پرواز: {elapsed} ثانیه");
         }
+        StartAutoRestartCountdown(gameOverAutoRestartSeconds, restartButton);
     }
 
     private void OnMissionCompleted()
@@ -620,6 +643,31 @@ public class ParamotorUIController : MonoBehaviour
             SetLabel(victoryMetaText, $"درجه سختی: {diffLbl}  |  زمان پرواز: {elapsed} ثانیه");
         }
         SetLabel(victoryKillsText, $"اهداف منهدم‌شده: {GroundStrikeTarget.TotalDestroyedCount}");
+        StartAutoRestartCountdown(victoryAutoRestartSeconds, victoryRestartButton);
+    }
+
+    private void StartAutoRestartCountdown(float delaySeconds, Button targetButton)
+    {
+        if (autoRestartCoroutine != null)
+            StopCoroutine(autoRestartCoroutine);
+        autoRestartCoroutine = StartCoroutine(AutoRestartRoutine(Mathf.Max(0.5f, delaySeconds), targetButton));
+    }
+
+    private IEnumerator AutoRestartRoutine(float delaySeconds, Button targetButton)
+    {
+        TMP_Text btnLabel = targetButton != null ? targetButton.GetComponentInChildren<TMP_Text>() : null;
+        float remaining = delaySeconds;
+        while (remaining > 0f)
+        {
+            int secs = Mathf.CeilToInt(remaining);
+            if (btnLabel != null)
+                SetLabel(btnLabel, $"شروع مجدد تا {secs} ثانیه...");
+            remaining -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        autoRestartCoroutine = null;
+        if (gameManager != null)
+            gameManager.RestartGame(autoStartImmediately: true);
     }
 
     private void OnBossEncounterStarted()

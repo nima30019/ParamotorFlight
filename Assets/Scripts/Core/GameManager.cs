@@ -18,6 +18,14 @@ public class GameManager : MonoBehaviour
     private const string DurationPrefKey = "ParamotorFlight_MissionDuration";
 
     public static GameManager Instance { get; private set; }
+    public static bool AutoStartOnNextLoad { get; private set; }
+
+    public static bool ConsumeAutoStartFlag()
+    {
+        bool val = AutoStartOnNextLoad;
+        AutoStartOnNextLoad = false;
+        return val;
+    }
 
     public int Score { get; private set; }
     public int HighScore { get; private set; }
@@ -281,8 +289,9 @@ public class GameManager : MonoBehaviour
         GameEvents.RaiseMissionCompleted();
     }
 
-    public void RestartGame()
+    public void RestartGame(bool autoStartImmediately = true)
     {
+        AutoStartOnNextLoad = autoStartImmediately;
         Time.timeScale = 1f;
         Scene current = SceneManager.GetActiveScene();
         SceneManager.LoadScene(current.buildIndex);

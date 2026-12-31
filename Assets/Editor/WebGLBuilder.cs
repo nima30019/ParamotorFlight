@@ -8,6 +8,13 @@ public static class WebGLBuilder
 {
     private const string OutputDir = "Builds/WebGL";
 
+    [MenuItem("Paramotor/WebGL/Rebuild Scene + Build Production WebGL")]
+    public static void BuildSceneAndWebGL()
+    {
+        ParamotorSceneBuilder.BuildCompleteScene();
+        BuildProductionWebGL();
+    }
+
     [MenuItem("Paramotor/WebGL/Build Production WebGL")]
     public static void BuildProductionWebGL()
     {
@@ -23,7 +30,7 @@ public static class WebGLBuilder
         PlayerSettings.WebGL.nameFilesAsHashes = true;
         PlayerSettings.WebGL.dataCaching = true;
         PlayerSettings.WebGL.template = "PROJECT:ParamotorLocal";
-        PlayerSettings.bundleVersion = "1.0.2";
+        PlayerSettings.bundleVersion = "1.0.3";
 
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
         {

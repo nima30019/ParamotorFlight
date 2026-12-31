@@ -18,17 +18,17 @@ public class ParamotorController : MonoBehaviour
     [SerializeField] private float maxLateralSpeed = 14.2f;
     [SerializeField] private float inputResponsiveness = 13.0f;
 
-    [Header("Vertical Dodge Flight (Up / Down + Throttle)")]
-    [SerializeField] private bool enableVerticalFlight = true;
-    [SerializeField] private float verticalSpeed = 10.2f;
-    [SerializeField] private float minAltitudeOffset = -3.4f;
-    [SerializeField] private float maxAltitudeOffset = 3.8f;
+    [Header("Vertical Dodge Flight (Disabled — Pure Left/Right Flight)")]
+    [SerializeField] private bool enableVerticalFlight = false;
+    [SerializeField] private float verticalSpeed = 0f;
+    [SerializeField] private float minAltitudeOffset = 0f;
+    [SerializeField] private float maxAltitudeOffset = 0f;
 
     [Header("Pendulum Paramotor Aerodynamics")]
     [SerializeField] private float maxBankRollDeg = 22f;
     [SerializeField] private float maxTurnYawDeg = 13f;
-    [SerializeField] private float throttleClimbPitchDeg = -6.5f;
-    [SerializeField] private float throttleAltitudeLift = 0.55f;
+    [SerializeField] private float throttleClimbPitchDeg = -4.5f;
+    [SerializeField] private float throttleAltitudeLift = 0.0f;
     [SerializeField] private float thermalBobAmplitude = 0.14f;
     [SerializeField] private float thermalBobFrequency = 1.55f;
     [SerializeField] private float rollStiffness = 46f;

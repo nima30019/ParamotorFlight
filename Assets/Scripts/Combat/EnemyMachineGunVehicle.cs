@@ -515,11 +515,11 @@ public class EnemyMachineGunVehicle : MonoBehaviour
         alternatingVertSign = (Random.value > 0.30f) ? -alternatingVertSign : alternatingVertSign;
 
         float hScale = lvl == DifficultyLevel.Easy ? 1.65f : (lvl == DifficultyLevel.Hard ? 0.45f : 0.85f);
-        float vScale = lvl == DifficultyLevel.Easy ? 1.15f : (lvl == DifficultyLevel.Hard ? 0.35f : 0.65f);
+        float vScale = 0.16f;
 
         burstAimBias = new Vector3(
             alternatingHorizSign * Random.Range(0.20f, 1.0f) * hScale,
-            alternatingVertSign * Random.Range(0.15f, 0.90f) * vScale,
+            alternatingVertSign * Random.Range(-1.0f, 1.0f) * vScale,
             0f);
 
         lockedBurstTargetPos = ComputePurposefulAimPoint(playerCenter, lvl, burstAimBias);

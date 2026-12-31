@@ -3222,7 +3222,7 @@ public static class ParamotorSceneBuilder
             "با پایان زمان یا عبور از دروازه پایان، ماموریت تکمیل می‌شود", 16f, new Color(0.62f, 0.90f, 0.72f),
             new Vector2(0.5f, 1f), new Vector2(0f, -476f), new Vector2(520f, 28f));
 
-        CreateRtlText("ControlsHint", startCard.transform, fontBold, "فرمون وب‌کم | کیبورد (WASD / جهت‌ها: چپ، راست، بالا، پایین) | لمسی", 17f, new Color(0.75f, 0.82f, 0.78f),
+        CreateRtlText("ControlsHint", startCard.transform, fontBold, "فرمون وب‌کم | کیبورد (چپ و راست / A و D) | لمسی", 17f, new Color(0.75f, 0.82f, 0.78f),
             new Vector2(0.5f, 1f), new Vector2(0f, -522f), new Vector2(540f, 32f));
 
         Button startBtn = CreateStyledButton("StartButton", startCard.transform, panelSprite, fontExtra,
@@ -3323,7 +3323,7 @@ public static class ParamotorSceneBuilder
 
         GameObject cvPill = CreateCard("CvStatusPill", hudPanel.transform, panelSprite, new Color(0.07f, 0.10f, 0.11f, 0.70f),
             new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(30f, -218f), new Vector2(376f, 38f));
-        TMP_Text cvT = CreateRtlText("CvStatusText", cvPill.transform, fontBold, "کنترل: WASD یا جهت‌ها (چپ/راست/بالا/پایین)", 16f, new Color(0.80f, 0.90f, 0.80f),
+        TMP_Text cvT = CreateRtlText("CvStatusText", cvPill.transform, fontBold, "کنترل: فرمون وب‌کم یا چپ و راست (A/D)", 16f, new Color(0.80f, 0.90f, 0.80f),
             new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(356f, 32f));
 
         // Top-Center Live Countdown Timer + Active Difficulty Card, flanked cleanly by Power-Up Badges & Missile Warning
@@ -3374,16 +3374,6 @@ public static class ParamotorSceneBuilder
             "راست", 28f, new Color(0.08f, 0.12f, 0.13f, 0.70f), Color.white,
             new Vector2(0.5f, 0f), new Vector2(175f, 90f), new Vector2(130f, 84f));
         rightBtn.gameObject.AddComponent<ParamotorSteerButton>().Configure(+1f, pc, throttle: false);
-
-        Button upBtn = CreateStyledButton("TouchClimbUp", hudPanel.transform, panelSprite, fontExtra,
-            "بالا", 24f, new Color(0.14f, 0.36f, 0.24f, 0.78f), Color.white,
-            new Vector2(1f, 0f), new Vector2(-106f, 152f), new Vector2(124f, 68f));
-        upBtn.gameObject.AddComponent<ParamotorSteerButton>().Configure(+1f, pc, throttle: false, vertical: true);
-
-        Button downBtn = CreateStyledButton("TouchDiveDown", hudPanel.transform, panelSprite, fontExtra,
-            "پایین", 24f, new Color(0.42f, 0.30f, 0.10f, 0.78f), oliveGold,
-            new Vector2(1f, 0f), new Vector2(-106f, 70f), new Vector2(124f, 68f));
-        downBtn.gameObject.AddComponent<ParamotorSteerButton>().Configure(-1f, pc, throttle: false, vertical: true);
 
         // --- 3. PAUSE PANEL ---
         GameObject pausePanel = CreateFullRect("PausePanel", canvasObj.transform);
