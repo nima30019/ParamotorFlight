@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#101812">
+  <title>پرواز پاراموتور | عملیات هوایی</title>
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('fonts/Vazirmatn-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('fonts/Vazirmatn-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('fonts/Vazirmatn-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: #0d1510;
+      overflow: hidden;
+      touch-action: none;
+      font-family: 'Vazirmatn', system-ui, -apple-system, Tahoma, sans-serif;
+    }
+
+    #unity-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #0d1510;
+    }
+
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 22%, rgba(162, 184, 96, 0.20) 0%, rgba(16, 26, 18, 0.0) 68%),
+        radial-gradient(ellipse 70% 50% at 50% 92%, rgba(214, 174, 102, 0.14) 0%, rgba(11, 18, 13, 0.0) 65%),
+        linear-gradient(175deg, #162218 0%, #101912 52%, #09100b 100%);
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    #loading-overlay::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(198, 173, 120, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(198, 173, 120, 0.045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.85) 0%, transparent 74%);
+      -webkit-mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.85) 0%, transparent 74%);
+      pointer-events: none;
+    }
+
+    .loader-card {
+      position: relative;
+      width: min(92vw, 520px);
+      padding: clamp(28px, 4.5vw, 42px) clamp(24px, 4vw, 40px);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(24, 36, 26, 0.84) 0%, rgba(13, 21, 15, 0.92) 100%);
+      border: 1px solid rgba(199, 173, 127, 0.28);
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        0 0 42px rgba(138, 166, 84, 0.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: cardFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .loader-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16%;
+      right: 16%;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, #86a354 30%, #d8b56c 70%, transparent 100%);
+      opacity: 0.95;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .brand-logo {
+      width: min(62vw, 260px);
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 6px 20px rgba(199, 173, 127, 0.22));
+      user-select: none;
+    }
+
+    .divider {
+      width: 120px;
+      height: 2px;
+      border-radius: 999px;
+      margin: 2px 0 18px;
+      background: linear-gradient(90deg, transparent, rgba(134, 163, 84, 0.72), rgba(216, 181, 108, 0.92), rgba(134, 163, 84, 0.72), transparent);
+    }
+
+    .title {
+      margin: 0 0 10px;
+      font-weight: 900;
+      font-size: clamp(30px, 5vw, 44px);
+      line-height: 1.25;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2e1 62%, #d4c49a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.45));
+    }
+
+    .subtitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 28px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(216, 181, 108, 0.12);
+      border: 1px solid rgba(216, 181, 108, 0.36);
+      color: #e6c67e;
+      font-weight: 700;
+      font-size: clamp(13px, 2vw, 15px);
+      line-height: 1.6;
+    }
+
+    .subtitle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #86c864;
+      box-shadow: 0 0 10px #86c864;
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    .progress-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    #loading-status {
+      color: rgba(236, 242, 232, 0.90);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    #loading-percent {
+      color: #e6c67e;
+      font-weight: 900;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(199, 173, 127, 0.25);
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    #loading-bar {
+      position: relative;
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(270deg, #d8b56c 0%, #e9ce8c 45%, #79b856 100%);
+      box-shadow: 0 0 16px rgba(216, 181, 108, 0.5);
+      transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      color: rgba(196, 206, 186, 0.65);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    #error-box {
+      display: none;
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: rgba(229, 57, 53, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fee2e2;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.55; transform: scale(0.88); }
+      50%      { opacity: 1; transform: scale(1.18); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+  <div id="loading-overlay">
+    <div class="loader-card">
+      <div class="brand-wrap">
+        <img class="brand-logo" src="topvision-logo.png" alt="TopVision.ir">
+      </div>
+      <div class="divider"></div>
+      <h1 class="title">پرواز پاراموتور</h1>
+      <div class="subtitle">
+        <span class="subtitle-dot"></span>
+        <span>عملیات هوایی · کنترل فرمون هوشمند</span>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span id="loading-status">در حال دریافت منابع پرواز...</span>
+          <span id="loading-percent">۰٪</span>
+        </div>
+        <div class="bar-track"><div id="loading-bar"></div></div>
+      </div>
+
+      <div class="footer-note">کنترل با فرمون وب‌کم · کیبورد (A/D + W) · لمسی</div>
+      <div id="error-box"></div>
+    </div>
+  </div>
+
+  <script type="module" src="dronevision/unity-bridge.js?v=1.0.2"></script>
+  <script src="Build/a8a6338749e5bbc4524a706498a2cd91.loader.js?v=1.0.2"></script>
+  <script>
+    (function () {
+      var canvas = document.getElementById('unity-canvas');
+      var bar = document.getElementById('loading-bar');
+      var statusEl = document.getElementById('loading-status');
+      var percentEl = document.getElementById('loading-percent');
+      var overlay = document.getElementById('loading-overlay');
+      var errorBox = document.getElementById('error-box');
+
+      var faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      function toPersianDigits(num) {
+        return String(num).replace(/\d/g, function (d) { return faDigits[d]; });
+      }
+
+      function getStatusText(pct) {
+        if (pct < 30) return 'در حال دریافت منابع پرواز...';
+        if (pct < 65) return 'آماده‌سازی پاراموتور و بال پروازی...';
+        if (pct < 92) return 'بارگذاری مسیر کویری و پدافند...';
+        return 'شروع عملیات پروازی...';
+      }
+
+      if (window.location.protocol === 'file:') {
+        errorBox.style.display = 'block';
+        errorBox.innerHTML = 'اجرای مستقیم با <b>file://</b> توسط مرورگر مسدود است.<br>لطفاً از یک سرور لوکال (مثل <b>http://localhost:8085</b>) اجرا کنید.';
+        if (statusEl) statusEl.textContent = 'نیاز به سرور لوکال';
+        return;
+      }
+
+      var screenW = window.innerWidth || window.screen.width || 1920;
+      var rawDpr = window.devicePixelRatio || 1;
+      var dpr = Math.max(1.0, Math.min(rawDpr, 1920 / Math.max(1, screenW), 1.25));
+
+      createUnityInstance(canvas, {
+        dataUrl: "Build/79519e94ca0d6a3b56b9d8ef671cef1f.data.unityweb",
+        frameworkUrl: "Build/8b5957affb696b4a2683438b9d1a5cdf.framework.js.unityweb",
+        codeUrl: "Build/3e93b46a05890e79ba91a796d4c2ca41.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "TopVision",
+        productName: "Paramotor Flight",
+        productVersion: "1.0.2",
+        devicePixelRatio: dpr
+      }, function (progress) {
+        var pct = Math.min(100, Math.max(0, Math.round(progress * 100)));
+        if (bar) bar.style.width = pct + '%';
+        if (percentEl) percentEl.textContent = toPersianDigits(pct) + '٪';
+        if (statusEl) statusEl.textContent = getStatusText(pct);
+      }).then(function (unityInstance) {
+        window.unityInstance = unityInstance;
+        if (bar) bar.style.width = '100%';
+        if (percentEl) percentEl.textContent = '۱۰۰٪';
+        if (statusEl) statusEl.textContent = 'آماده پرواز!';
+        if (overlay) {
+          overlay.style.opacity = '0';
+          setTimeout(function () {
+            if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+          }, 500);
+        }
+      }).catch(function (err) {
+        errorBox.style.display = 'block';
+        errorBox.textContent = 'خطا در اجرای بازی: ' + err;
+        if (statusEl) statusEl.textContent = 'خطا در بارگذاری';
+      });
+    })();
+  </script>
+</body>
+</html>
