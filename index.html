@@ -281,8 +281,8 @@
     </div>
   </div>
 
-  <script type="module" src="dronevision/unity-bridge.js?v=1.0.3"></script>
-  <script src="Build/294fe19ac9766b6e7f889b64609f526a.loader.js?v=1.0.3"></script>
+  <script type="module" src="dronevision/unity-bridge.js?v=1.0.4"></script>
+  <script src="Build/564369e81084ec57180dcacc86cbc4f7.loader.js?v=1.0.4"></script>
   <script>
     (function () {
       var canvas = document.getElementById('unity-canvas');
@@ -316,13 +316,13 @@
       var dpr = Math.max(1.0, Math.min(rawDpr, 1920 / Math.max(1, screenW), 1.25));
 
       createUnityInstance(canvas, {
-        dataUrl: "Build/b6fc0ef971730ee556f287cfa57be773.data.unityweb",
+        dataUrl: "Build/9f11bb881ecc739f9f918feb32c3a87b.data.unityweb",
         frameworkUrl: "Build/a3d861c36f24fcca8324c01fe5fc6957.framework.js.unityweb",
-        codeUrl: "Build/31b10f2f22c656a26326eb0b980a9333.wasm.unityweb",
+        codeUrl: "Build/1afadfeaf48a47d788b763c5c34e2eec.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "TopVision",
         productName: "Paramotor Flight",
-        productVersion: "1.0.3",
+        productVersion: "1.0.4",
         devicePixelRatio: dpr
       }, function (progress) {
         var pct = Math.min(100, Math.max(0, Math.round(progress * 100)));
