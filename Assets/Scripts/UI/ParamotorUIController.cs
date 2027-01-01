@@ -91,6 +91,19 @@ public class ParamotorUIController : MonoBehaviour
     private Coroutine autoRestartCoroutine;
     private bool startTriggered;
 
+    // Cached HUD integers & throttle timers to eliminate 60Hz RTLTMPro Canvas rebuild lag on WebGL!
+    private float nextHudTextUpdateTime;
+    private int lastSpeedKmh = -1;
+    private int lastThrottlePct = -1;
+    private int lastFinishDistBucket = -999;
+    private int lastTimerSecs = -999;
+    private int lastTimerMode = -1;
+    private int lastHealthPct = -1;
+    private bool lastHealthRegen;
+    private int lastCvStatusState = -1;
+    private int lastShieldSecs = -1;
+    private int lastBoostSecs = -1;
+
     public void Configure(
         GameObject startP, GameObject hudP, GameObject pauseP, GameObject overP,
         TMP_Text startBestT, TMP_Text scoreT, TMP_Text speedT, TMP_Text throtT,
@@ -326,15 +339,11 @@ public class ParamotorUIController : MonoBehaviour
         if (playerHealth != null && healthFillBar != null)
             UpdateHealthBarVisual(playerHealth.HealthNormalized, playerHealth.IsRegenerating);
 
-        if (worldMovement != null)
-            SetLabel(speedText, $"سرعت: {Mathf.RoundToInt(worldMovement.DisplaySpeedKmh)} کیلومتر");
-
         if (paramotorController != null)
         {
             float throt = paramotorController.CurrentThrottle;
             if (throttleFillBar != null)
                 throttleFillBar.fillAmount = Mathf.Clamp01(0.18f + throt * 0.82f);
-            SetLabel(throttlePercentText, $"گاز: {Mathf.RoundToInt(throt * 100f)}%");
 
             if (steeringWheelVisual != null)
             {
@@ -343,41 +352,91 @@ public class ParamotorUIController : MonoBehaviour
             }
         }
 
+        if (chunkManager != null && chunkManager.HasFinishGoal && missionProgressFillBar != null)
+            missionProgressFillBar.fillAmount = Mathf.Clamp01(chunkManager.FinishProgress01);
+
+        // Throttle all RTLTMPro text updates to 5 Hz & only rebuild Canvas when values actually change!
+        if (Time.unscaledTime < nextHudTextUpdateTime)
+            return;
+        nextHudTextUpdateTime = Time.unscaledTime + 0.20f;
+
+        if (worldMovement != null)
+        {
+            int kmh = Mathf.RoundToInt(worldMovement.DisplaySpeedKmh);
+            if (kmh != lastSpeedKmh)
+            {
+                lastSpeedKmh = kmh;
+                SetLabel(speedText, $"سرعت: {kmh} کیلومتر");
+            }
+        }
+
+        if (paramotorController != null)
+        {
+            int throtPct = Mathf.RoundToInt(paramotorController.CurrentThrottle * 100f);
+            if (throtPct != lastThrottlePct)
+            {
+                lastThrottlePct = throtPct;
+                SetLabel(throttlePercentText, $"گاز: {throtPct}%");
+            }
+        }
+
         if (shieldBadgeObj != null && shieldController != null)
         {
             bool active = shieldController.IsActive;
             if (shieldBadgeObj.activeSelf != active) shieldBadgeObj.SetActive(active);
-            if (active) SetLabel(shieldStatusText, $"سپر دفاعی: {Mathf.CeilToInt(shieldController.RemainingTime)} ثانیه");
+            if (active)
+            {
+                int sSecs = Mathf.CeilToInt(shieldController.RemainingTime);
+                if (sSecs != lastShieldSecs)
+                {
+                    lastShieldSecs = sSecs;
+                    SetLabel(shieldStatusText, $"سپر دفاعی: {sSecs} ثانیه");
+                }
+            }
         }
 
         if (boostBadgeObj != null && speedPowerUp != null)
         {
             bool active = speedPowerUp.IsActive;
             if (boostBadgeObj.activeSelf != active) boostBadgeObj.SetActive(active);
-            if (active) SetLabel(boostStatusText, $"توربو سرعت: {Mathf.CeilToInt(speedPowerUp.RemainingTime)} ثانیه");
+            if (active)
+            {
+                int bSecs = Mathf.CeilToInt(speedPowerUp.RemainingTime);
+                if (bSecs != lastBoostSecs)
+                {
+                    lastBoostSecs = bSecs;
+                    SetLabel(boostStatusText, $"توربو سرعت: {bSecs} ثانیه");
+                }
+            }
         }
 
         RefreshHudTimerDisplay();
 
-        if (chunkManager != null && chunkManager.HasFinishGoal)
+        if (chunkManager != null && chunkManager.HasFinishGoal && finishDistanceText != null)
         {
-            if (missionProgressFillBar != null)
-                missionProgressFillBar.fillAmount = Mathf.Clamp01(chunkManager.FinishProgress01);
-
-            if (finishDistanceText != null)
+            int rem = Mathf.CeilToInt(chunkManager.RemainingFinishMeters);
+            int bucket = rem > 15 ? ((rem + 2) / 5) * 5 : rem;
+            if (bucket != lastFinishDistBucket)
             {
-                int rem = Mathf.CeilToInt(chunkManager.RemainingFinishMeters);
-                SetLabel(finishDistanceText, rem > 0 ? $"فاصله تا پایان مسیر: {rem} متر" : "دروازه پایان پیش روی شماست!");
+                lastFinishDistBucket = bucket;
+                SetLabel(finishDistanceText, bucket > 0 ? $"فاصله تا پایان مسیر: {bucket} متر" : "دروازه پایان پیش روی شماست!");
             }
         }
 
         if (cvStatusText != null)
         {
             DroneVisionInput v = DroneVisionInput.Instance;
-            if (v != null && v.IsLocked)
-                SetLabel(cvStatusText, v.WingsOpen ? "فرمون وب‌کم: متصل" : "دستان خود را روی فرمون بگیرید");
-            else
-                SetLabel(cvStatusText, "کنترل: فرمون وب‌کم یا چپ و راست (A/D)");
+            int cvState = (v != null && v.IsLocked) ? (v.WingsOpen ? 2 : 1) : 0;
+            if (cvState != lastCvStatusState)
+            {
+                lastCvStatusState = cvState;
+                if (cvState == 2)
+                    SetLabel(cvStatusText, "فرمون وب‌کم: متصل");
+                else if (cvState == 1)
+                    SetLabel(cvStatusText, "دستان خود را روی فرمون بگیرید");
+                else
+                    SetLabel(cvStatusText, "کنترل: فرمون وب‌کم یا چپ و راست (A/D)");
+            }
         }
     }
 
@@ -500,8 +559,12 @@ public class ParamotorUIController : MonoBehaviour
         if (gameManager.State == GameState.Playing && !EnemyMachineGunVehicle.IsBossEncounterActive
             && chunkManager != null && chunkManager.IsFinishQueuedOrSpawned)
         {
-            SetLabel(hudTimerText, "به سوی باند فرود!");
-            hudTimerText.color = new Color(0.36f, 0.96f, 0.56f);
+            if (lastTimerMode != 2)
+            {
+                lastTimerMode = 2;
+                SetLabel(hudTimerText, "به سوی باند فرود!");
+                hudTimerText.color = new Color(0.36f, 0.96f, 0.56f);
+            }
             return;
         }
         float remaining = gameManager.State == GameState.Waiting
@@ -509,7 +572,12 @@ public class ParamotorUIController : MonoBehaviour
             : gameManager.RemainingTimeSeconds;
 
         int secs = Mathf.CeilToInt(Mathf.Max(0f, remaining));
-        SetLabel(hudTimerText, $"زمان: {secs} ثانیه");
+        if (lastTimerMode != 1 || secs != lastTimerSecs)
+        {
+            lastTimerMode = 1;
+            lastTimerSecs = secs;
+            SetLabel(hudTimerText, $"زمان: {secs} ثانیه");
+        }
 
         if (gameManager.State == GameState.Playing && secs <= 6)
             hudTimerText.color = Color.Lerp(new Color(0.32f, 0.98f, 0.56f), new Color(1f, 0.90f, 0.36f), Mathf.PingPong(Time.time * 4.5f, 1f));
@@ -571,7 +639,12 @@ public class ParamotorUIController : MonoBehaviour
         float norm = max > 0.01f ? Mathf.Clamp01(current / max) : 0f;
         int pct = Mathf.CeilToInt(norm * 100f);
         bool regen = playerHealth != null && playerHealth.IsRegenerating;
-        SetLabel(healthPercentText, regen ? $"سلامت: {pct}% (در حال ترمیم)" : $"سلامت: {pct}%");
+        if (pct != lastHealthPct || regen != lastHealthRegen)
+        {
+            lastHealthPct = pct;
+            lastHealthRegen = regen;
+            SetLabel(healthPercentText, regen ? $"سلامت: {pct}% (در حال ترمیم)" : $"سلامت: {pct}%");
+        }
         UpdateHealthBarVisual(norm, regen);
     }
 

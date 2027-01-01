@@ -259,6 +259,7 @@ public class EnemyTracerManager : MonoBehaviour
     private float lastWhizTime = -1f;
     private Transform playerTransform;
     private PlayerHealthController playerHealth;
+    private Camera cachedMainCam;
     private Material cachedMat;
 
     public static void RegisterSharedSfx(AudioClip[] whizClips, AudioClip[] hitClips)
@@ -487,14 +488,14 @@ public class EnemyTracerManager : MonoBehaviour
     private void SpawnImpactSpark(Vector3 pos)
     {
         if (impactSparks == null) return;
-        Camera cam = Camera.main;
+        if (cachedMainCam == null) cachedMainCam = Camera.main;
         for (int i = 0; i < impactSparks.Length; i++)
         {
             if (impactSparkTimers[i] > 0f) continue;
             impactSparkTimers[i] = 0.14f;
             GameObject sp = impactSparks[i];
             sp.transform.position = pos;
-            if (cam != null) sp.transform.rotation = cam.transform.rotation * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+            if (cachedMainCam != null) sp.transform.rotation = cachedMainCam.transform.rotation * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
             sp.transform.localScale = Vector3.one * Random.Range(0.95f, 1.45f);
             sp.SetActive(true);
             break;

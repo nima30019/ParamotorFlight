@@ -30,6 +30,7 @@ public class EnvironmentAudioController : MonoBehaviour
     private AudioSource airflowSource;
     private AudioSource warBedSource;
     private AudioSource distantSpatialEchoSource;
+    private Camera cachedMainCam;
     private float nextDistantEchoTimer;
 
     public void Configure(
@@ -131,8 +132,8 @@ public class EnvironmentAudioController : MonoBehaviour
             if (nextDistantEchoTimer <= 0f)
             {
                 nextDistantEchoTimer = Random.Range(distantBurstMinInterval, distantBurstMaxInterval);
-                Camera cam = Camera.main;
-                Vector3 center = cam != null ? cam.transform.position : Vector3.zero;
+                if (cachedMainCam == null) cachedMainCam = Camera.main;
+                Vector3 center = cachedMainCam != null ? cachedMainCam.transform.position : Vector3.zero;
                 float side = Random.value > 0.5f ? 1f : -1f;
                 Vector3 echoPos = center + new Vector3(side * Random.Range(42f, 88f), -Random.Range(4f, 12f), Random.Range(35f, 80f));
                 distantSpatialEchoSource.transform.position = echoPos;

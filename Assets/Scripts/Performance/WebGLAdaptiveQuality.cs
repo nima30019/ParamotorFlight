@@ -3,24 +3,24 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// WebGL Adaptive Quality Guardian:
-/// Keeps native requestAnimationFrame pacing (targetFrameRate = -1), zero-copy URP camera (no depth/color blit),
-/// crisp FXAA, and trims shadow distance smoothly only if sustained frame time drops below ~32 FPS.
+/// WebGL Performance & Adaptive Quality Guardian:
+/// - Eliminates post-process / FXAA / depth / opaque copy passes on WebGL right from frame 1
+/// - Scales renderScale and shadow distance proactively so FPS stays locked smooth even alongside MediaPipe CV!
 /// </summary>
 public class WebGLAdaptiveQuality : MonoBehaviour
 {
-    private const float SlowFrameMs = 31f;
-    private const float FastFrameMs = 19.5f;
-    private const float SlowForSeconds = 4.0f;
+    private const float SlowFrameMs = 24f;
+    private const float FastFrameMs = 17.5f;
+    private const float SlowForSeconds = 2.5f;
     private const float FastForSeconds = 5.0f;
-    private const float WarmUpSeconds = 5.0f;
-    private const float SettleSeconds = 2.5f;
+    private const float WarmUpSeconds = 2.5f;
+    private const float SettleSeconds = 2.0f;
     private const int MaxLevel = 3;
 
     public static int Level { get; private set; }
 
     private UniversalRenderPipelineAsset urp;
-    private float authoredShadowDistance = 36f;
+    private float authoredShadowDistance = 60f;
     private float averageMs;
     private float slowFor;
     private float fastFor;
@@ -41,9 +41,10 @@ public class WebGLAdaptiveQuality : MonoBehaviour
     private void Start()
     {
         Application.targetFrameRate = -1;
+        QualitySettings.vSyncCount = 0;
         urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         if (urp != null)
-            authoredShadowDistance = Mathf.Max(urp.shadowDistance, 30f);
+            authoredShadowDistance = Mathf.Clamp(urp.shadowDistance, 32f, 64f);
 
         SetLevel(Application.isMobilePlatform ? 1 : 0);
     }
@@ -52,7 +53,7 @@ public class WebGLAdaptiveQuality : MonoBehaviour
     {
         float dt = Time.unscaledDeltaTime;
         camCheckTimer += dt;
-        if (camCheckTimer > 0.5f || appliedCamera == null)
+        if (camCheckTimer > 0.75f || appliedCamera == null)
         {
             camCheckTimer = 0f;
             Camera cam = Camera.main;
@@ -62,7 +63,7 @@ public class WebGLAdaptiveQuality : MonoBehaviour
 
         if (dt > 0.25f) return;
         float ms = dt * 1000f;
-        averageMs = averageMs <= 0f ? ms : averageMs + (ms - averageMs) * 0.05f;
+        averageMs = averageMs <= 0f ? ms : averageMs + (ms - averageMs) * 0.08f;
 
         if (waitFor > 0f)
         {
@@ -98,12 +99,18 @@ public class WebGLAdaptiveQuality : MonoBehaviour
 
         if (urp != null)
         {
-            urp.renderScale = (Application.isMobilePlatform && Level >= 3) ? 0.90f : 1.0f;
+            urp.renderScale = Level switch
+            {
+                0 => 0.90f,
+                1 => 0.82f,
+                2 => 0.75f,
+                _ => 0.68f
+            };
             urp.shadowDistance = Level switch
             {
                 0 => authoredShadowDistance,
-                1 => Mathf.Min(authoredShadowDistance, 24f),
-                2 => Mathf.Min(authoredShadowDistance, 14f),
+                1 => Mathf.Min(authoredShadowDistance, 40f),
+                2 => Mathf.Min(authoredShadowDistance, 22f),
                 _ => 0f
             };
         }
@@ -115,13 +122,15 @@ public class WebGLAdaptiveQuality : MonoBehaviour
     {
         appliedCamera = cam;
         if (cam == null) return;
+        if (cam.farClipPlane > 440f)
+            cam.farClipPlane = 440f;
         var data = cam.GetUniversalAdditionalCameraData();
         if (data == null) return;
 
         data.requiresColorOption = CameraOverrideOption.Off;
         data.requiresDepthOption = CameraOverrideOption.Off;
+        data.antialiasing = AntialiasingMode.None;
+        data.renderPostProcessing = (Level == 0);
         data.renderShadows = (Level < 3);
-        if (data.antialiasing == AntialiasingMode.TemporalAntiAliasing || data.antialiasing == AntialiasingMode.None)
-            data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
     }
 }

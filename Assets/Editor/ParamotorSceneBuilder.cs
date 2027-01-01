@@ -102,8 +102,8 @@ public static class ParamotorSceneBuilder
         vision.steeringWheelMode = true;
         vision.model = "lite";
         vision.modelDelegate = "CPU";
-        vision.numPoses = 3;
-        vision.maxFps = 18;
+        vision.numPoses = 2;
+        vision.maxFps = 12;
         vision.autoPreview = true;
         vision.previewMode = PreviewMode.Lobby;
         vision.previewCorner = PreviewCorner.BottomLeft;
@@ -150,10 +150,10 @@ public static class ParamotorSceneBuilder
         Camera cam = camObj.AddComponent<Camera>();
         cam.fieldOfView = 62f;
         cam.nearClipPlane = 0.2f;
-        cam.farClipPlane = 820f;
+        cam.farClipPlane = 440f;
         var urpCam = camObj.AddComponent<UniversalAdditionalCameraData>();
         urpCam.renderPostProcessing = true;
-        urpCam.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+        urpCam.antialiasing = AntialiasingMode.None;
         urpCam.requiresColorOption = CameraOverrideOption.Off;
         urpCam.requiresDepthOption = CameraOverrideOption.Off;
         camObj.AddComponent<AudioListener>();

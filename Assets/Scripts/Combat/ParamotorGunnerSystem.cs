@@ -121,6 +121,7 @@ public class ParamotorGunnerSystem : MonoBehaviour
 
     private WorldMovementManager worldMovement;
     private ParamotorCameraController camController;
+    private Camera cachedMainCam;
     private AudioSource frontGunAudio;
     private AudioSource rearGunAudio;
     private AudioSource[] explosionAudioPool;
@@ -383,7 +384,8 @@ public class ParamotorGunnerSystem : MonoBehaviour
 
         float scrollSpeed = (worldMovement != null && worldMovement.IsMovementEnabled)
             ? worldMovement.WorldSpeed : 0f;
-        Camera cam = Camera.main;
+        if (cachedMainCam == null) cachedMainCam = Camera.main;
+        Camera cam = cachedMainCam;
         Quaternion camRot = cam != null ? cam.transform.rotation : Quaternion.identity;
 
         UpdateGunner(frontGunner, null, isPlaying, scrollSpeed, dt);
